@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project Progress</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background:#101113; color:#f5f5f5; }
+* { box-sizing:border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 28px;
+
+    background-image: url('./background.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+main { width:min(100%, 560px); text-align:center; }
+.title-wrap { margin:0 0 28px; display:flex; justify-content:center; }
+.title-image { display:block; max-width:min(100%, 560px); width:auto; height:auto; max-height:220px; object-fit:contain; }
+.track { height:14px; border-radius:8px; background:#303033; overflow:hidden; }
+.fill { height:100%; width:0; background:#c9a45d; border-radius:8px; transition:width .65s ease; }
+.percent { margin:16px 0 0; font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; }
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="title-wrap">
+  <img id="titleImage" class="title-image" src="./title.png" alt="Project Progress title">
+</div>
+<div class="track" id="track" role="progressbar" aria-label="Project Progress" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Unavailable"><div class="fill" id="fill"></div></div>
+<p class="percent" id="percent">—</p>
+</main>
+<script>
+async function update(){
+  try {
+    const response=await fetch('./progress.json',{cache:'no-store'});
+    if(!response.ok) throw Error('Progress unavailable');
+    const data=await response.json();
+    if(typeof data.progress!=='number'||!Number.isFinite(data.progress)||data.progress<0||data.progress>100) throw Error('Invalid progress');
+    const titleText=(typeof data.title==='string'&&data.title.trim()) ? data.title.trim() : 'Project Progress';
+    document.title=titleText;
+    const titleImage=document.getElementById('titleImage');
+    titleImage.alt=titleText + ' title';
+    const p=data.progress;
+    document.getElementById('fill').style.width=p+'%';
+    document.getElementById('percent').textContent=p+'%';
+    const track=document.getElementById('track');
+    track.setAttribute('aria-valuenow',p);
+    track.setAttribute('aria-label',titleText);
+    track.removeAttribute('aria-valuetext');
+  } catch(error) { console.warn(error); }
+}
+update(); setInterval(update,30000);
+</script>
+</body>
+</html>
